@@ -177,3 +177,16 @@ stats_retention_fraction  = 0.25    # percentage of pixels to accumulate for the
 test  = 0.15
 train = 0.7
 val   = 0.15
+
+
+# =================================================================================================
+# Autocorrelation and spatial stats
+# =================================================================================================
+[autocorrelation]
+seed               = 3
+n_bins             = 24      # number of bins used in the log scale lag bins. we use log scale because autocorrelation decreases quickly
+n_pairs_per_lag    = 200_000 # pixels pairs sampled per lag bin. number of pixels is this value * n_bins
+n_permutations     = 999     # number of permutations used in the computation of the p-value
+n_subsample_points = 5_000
+min_lag_m          = 10      # smallest lag we evaluate [m] (target pixel resolution)
+max_lag_m          = 12_800  # largest lag we evaluate [m] (around 1/4th of the AOI)

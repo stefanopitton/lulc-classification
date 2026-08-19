@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Self
 
 from lulc.config.dataset import PatchesConfig
+from lulc.config.validation import AutocorrelationConfig
 from lulc.constants import SCL_BAND_NAME
 from lulc.domain import BoundingBox
 
@@ -308,6 +309,7 @@ class Config:
     indices: IndicesConfig
     worldcover: WorldCoverConfig
     patches: PatchesConfig
+    autocorrelation: AutocorrelationConfig
 
 
 def load_config(file_path: Path) -> Config:
@@ -343,4 +345,8 @@ def load_config(file_path: Path) -> Config:
         worldcover = WorldCoverConfig(**_cfg.pop("worldcover"))
         patches = PatchesConfig(**_cfg.pop("patches"))
 
-    return Config(aoi, stac, msi, composites, indices, worldcover, patches)
+        autocorrelation = AutocorrelationConfig(**_cfg.pop("autocorrelation"))
+
+    return Config(
+        aoi, stac, msi, composites, indices, worldcover, patches, autocorrelation
+    )

@@ -112,4 +112,7 @@ dev = [
     "dvc>=3.67.1",
     "pytest-cov>=7.1.0",
     "pyright>=1.1.411",
+    "esda>=2.10.0",
+    "libpysal>=4.15.0",
+    "scikit-gstat>=1.0.23",
 ]
