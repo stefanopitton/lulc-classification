@@ -1,3 +1,5 @@
+"""Project configuration handlers and classes."""
+
 from .config import (
     AoiConfig,
     CompositesConfig,
@@ -9,9 +11,11 @@ from .config import (
     load_config,
 )
 from .reporter import DatetimeConfig, JSONConfig, ReporterConfig, load_reporter_config
+from .validation import AutocorrelationConfig
 
 __all__ = [
     "AoiConfig",
+    "AutocorrelationConfig",
     "CompositesConfig",
     "Config",
     "DatetimeConfig",
