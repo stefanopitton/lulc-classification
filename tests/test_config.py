@@ -108,6 +108,16 @@ stats_retention_fraction  = 0.25
 test  = 0.15
 train = 0.7
 val   = 0.15
+
+
+[autocorrelation]
+seed               = 3
+n_bins             = 24
+n_pairs_per_lag    = 200_000
+n_permutations     = 999
+n_subsample_points = 5_000
+min_lag_m          = 10
+max_lag_m          = 12_800
 """
 
 
