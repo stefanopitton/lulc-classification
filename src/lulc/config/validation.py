@@ -18,7 +18,7 @@ class AutocorrelationConfig:
     min_lag_m: int
     max_lag_m: int
 
-    def __post__init__(self) -> None:
+    def __post_init__(self) -> None:
         """Perform validation on the instance values."""
         if self.n_bins <= 1:
             raise ValueError(f"n_bins must be higher than one, obtained {self.n_bins}")
@@ -28,9 +28,9 @@ class AutocorrelationConfig:
                 f"n_pairs_per_lag must be higher than zero, obtained {self.n_pairs_per_lag}"
             )
 
-        if self.n_permutations <= 0:
+        if self.n_permutations < 0:
             raise ValueError(
-                f"n_permutations must be higher than zero, obtained {self.n_permutations}"
+                f"n_permutations must be non negative, obtained {self.n_permutations}"
             )
 
         if self.n_subsample_points <= 0:
@@ -43,7 +43,7 @@ class AutocorrelationConfig:
                 f"min_lag_m must be higher than zero, obtained {self.min_lag_m}"
             )
 
-        if self.max_lag_m <= self.max_lag_m:
+        if self.max_lag_m <= self.min_lag_m:
             raise ValueError(
                 f"max_lag_m must be higher than min_lag_m: {self.max_lag_m} <= {self.min_lag_m}"
             )
