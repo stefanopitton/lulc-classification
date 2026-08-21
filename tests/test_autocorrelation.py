@@ -4,11 +4,14 @@ import pytest
 from lulc.validation.autocorrelation import (
     PairStats,
     accumulate_pairs,
+    exponential_model,
     field_moments,
+    fit_variogram,
     pair_statistics,
     reduce_stats,
     sample_spatial_lags,
     spatial_lag_m,
+    spherical_model,
 )
 
 
@@ -325,3 +328,96 @@ class TestAgainstAGaussianRandomField:
 
         np.testing.assert_allclose(curves.rho_covariance, np.zeros(4), atol=0.02)
         np.testing.assert_allclose(curves.rho_variogram, np.zeros(4), atol=0.02)
+
+
+class TestFitVariogram:
+    """Fits are checked against curves generated from the models themselves.
+
+    No random field is involved: a Gaussian-covariance field fitted with a spherical
+    model recovers neither its sigma nor anything else meaningful, so mixing the two
+    concerns would make a failure unreadable.
+    """
+
+    LAGS = np.array([10.0, 50.0, 100.0, 200.0, 350.0, 500.0, 700.0, 1000.0])
+    COUNTS = np.full(8, 1000, dtype=np.int64)
+
+    def test_recovers_spherical_parameters(self):
+        gamma = spherical_model(self.LAGS, 0.1, 1.0, 500.0)
+
+        fit = fit_variogram(self.LAGS, gamma, self.COUNTS, "spherical")
+
+        assert fit.name == "spherical"
+        assert fit.nugget == pytest.approx(0.1, rel=1e-2)
+        assert fit.sill == pytest.approx(1.0, rel=1e-2)
+        assert fit.practical_range == pytest.approx(500.0, rel=1e-2)
+        assert fit.rss == pytest.approx(0.0, abs=1e-8)
+        assert fit.n_points == 8
+
+    def test_recovers_exponential_parameters_as_three_phi(self):
+        phi = 150.0
+        gamma = exponential_model(self.LAGS, 0.2, 2.0, phi)
+
+        fit = fit_variogram(self.LAGS, gamma, self.COUNTS, "exponential")
+
+        assert fit.nugget == pytest.approx(0.2, rel=1e-2)
+        assert fit.sill == pytest.approx(2.0, rel=1e-2)
+        assert fit.practical_range == pytest.approx(3.0 * phi, rel=1e-2)
+
+    def test_recovers_parameters_from_a_noisy_curve(self):
+        rng = np.random.default_rng(0)
+        gamma = spherical_model(self.LAGS, 0.1, 1.0, 500.0)
+        noisy = gamma + rng.normal(0.0, 0.01, gamma.size)
+
+        fit = fit_variogram(self.LAGS, noisy, self.COUNTS, "spherical")
+
+        assert fit.practical_range == pytest.approx(500.0, rel=0.15)
+        assert fit.sill == pytest.approx(1.0, rel=0.1)
+        assert fit.rss > 0.0
+
+    def test_the_wrong_model_fits_worse(self):
+        gamma = spherical_model(self.LAGS, 0.1, 1.0, 500.0)
+
+        right = fit_variogram(self.LAGS, gamma, self.COUNTS, "spherical")
+        wrong = fit_variogram(self.LAGS, gamma, self.COUNTS, "exponential")
+
+        assert wrong.rss > right.rss
+
+    def test_rss_is_the_sum_of_squared_residuals(self):
+        # Pins rss against an independent recomputation. Summing the residuals
+        # before squaring lets them cancel, which leaves a plausible-looking
+        # number that no ordering comparison between models would expose.
+        rng = np.random.default_rng(1)
+        gamma = spherical_model(self.LAGS, 0.1, 1.0, 500.0)
+        noisy = gamma + rng.normal(0.0, 0.02, gamma.size)
+
+        fit = fit_variogram(self.LAGS, noisy, self.COUNTS, "spherical")
+
+        predicted = spherical_model(
+            self.LAGS, fit.nugget, fit.sill, fit.practical_range
+        )
+        assert fit.rss == pytest.approx(float(np.sum((noisy - predicted) ** 2)))
+
+    def test_ignores_empty_and_non_finite_bins(self):
+        gamma = spherical_model(self.LAGS, 0.1, 1.0, 500.0)
+        gamma[2] = np.nan
+        counts = self.COUNTS.copy()
+        counts[5] = 0
+
+        fit = fit_variogram(self.LAGS, gamma, counts, "spherical")
+
+        assert fit.n_points == 6
+        assert fit.practical_range == pytest.approx(500.0, rel=1e-2)
+
+    def test_raises_on_an_unknown_model(self):
+        gamma = spherical_model(self.LAGS, 0.1, 1.0, 500.0)
+
+        with pytest.raises(ValueError, match="unknown variogram model"):
+            fit_variogram(self.LAGS, gamma, self.COUNTS, "gaussian")
+
+    def test_raises_when_too_few_bins_are_populated(self):
+        gamma = spherical_model(self.LAGS, 0.1, 1.0, 500.0)
+        counts = self.COUNTS.copy()
+        counts[3:] = 0
+
+        with pytest.raises(ValueError, match="at least 4 populated bins"):
+            fit_variogram(self.LAGS, gamma, counts, "spherical")

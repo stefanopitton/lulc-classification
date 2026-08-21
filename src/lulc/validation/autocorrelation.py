@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Self
 
 import numpy as np
+from scipy.optimize import curve_fit
 
 
 @dataclass(frozen=True, eq=False)
@@ -342,3 +343,72 @@ def reduce_stats(stats: PairStats, variance: float, lag_centers: np.ndarray) -> 
     return Curves(
         lag_centers, stats.counts, gamma, rho_variogram, rho_covariance, geary_c
     )
+
+
+def spherical_model(h, nugget, sill, range_m) -> np.ndarray:
+    """Fit a variogram curve with a spherical model."""
+    h_a = np.minimum(h / range_m, 1.0)
+
+    return nugget + sill * (1.5 * h_a - 0.5 * (h_a**3))
+
+
+def exponential_model(h, nugget, sill, phi) -> np.ndarray:
+    """Fit a variogram curve with an exponential model."""
+    return nugget + sill * (1 - np.exp(-h / phi))
+
+
+VARIOGRAM_MODELS = {"spherical": spherical_model, "exponential": exponential_model}
+
+
+@dataclass(frozen=True, eq=False)
+class VariogramFit:
+    """A curve fit for a variogram."""
+
+    name: str
+    nugget: float
+    sill: float
+    practical_range: float
+    rss: float
+    n_points: int
+
+
+def fit_variogram(
+    lags: np.ndarray, gamma: np.ndarray, counts: np.ndarray, name: str
+) -> VariogramFit:
+    """Fit a curve to the provided gamma to create the variogram."""
+    if name not in VARIOGRAM_MODELS:
+        raise ValueError(
+            f"unknown variogram model {name}, expected one of {sorted(VARIOGRAM_MODELS)}"
+        )
+
+    model = VARIOGRAM_MODELS[name]
+
+    valid = np.isfinite(gamma) & (counts > 0)
+    if valid.sum() < 4:
+        raise ValueError(f"need at least 4 populated bins, got {valid.sum()}")
+
+    h, y, w = lags[valid], gamma[valid], counts[valid]
+
+    # Starting guess.
+    p0 = (0.0, float(y.max()), float(h.max()) / 3.0)
+
+    popt, _ = curve_fit(
+        model,
+        h,
+        y,
+        p0=p0,
+        # Bins holding more pairs are better measured and should pull harder.
+        sigma=1.0 / np.sqrt(w),
+        bounds=(0.0, np.inf),
+        maxfev=10_000,
+    )
+
+    nugget, sill, scale = (float(v) for v in popt)
+
+    # Compute the residual sum of squares.
+    rss = float(np.sum((y - model(h, *popt)) ** 2))
+
+    # For exponential 3 * phy is  the 95% of the lag.
+    practical_range = scale if name == "spherical" else 3.0 * scale
+
+    return VariogramFit(name, nugget, sill, practical_range, rss, int(valid.sum()))
