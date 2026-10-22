@@ -200,7 +200,6 @@
 #boxplot.medianprops.color:     C1
 #boxplot.medianprops.linewidth: 1.0
 #boxplot.medianprops.linestyle: -
-
 #boxplot.meanprops.color:           C2
 #boxplot.meanprops.marker:          ^
 #boxplot.meanprops.markerfacecolor: C2
@@ -371,7 +370,7 @@
 #axes.grid.axis:     both    # which axis the grid should apply to
 #axes.grid.which:    major   # grid lines at {major, minor, both} ticks
 #axes.titlelocation: center  # alignment of the title: {left, right, center}
-axes.titlesize: 16 # font size of the axes title
+axes.titlesize: 14 # font size of the axes title
 axes.titleweight: bold # font weight of title
 axes.titlecolor: auto # color of the axes title, auto falls back to
 # text.color as default value

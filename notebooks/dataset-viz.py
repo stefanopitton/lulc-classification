@@ -39,7 +39,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import rasterio
 
-from lulc.io import MULTISEASONAL_SCENE, PATCHES_DIR, PATCHES_METADATA
+from lulc.config import load_config
+from lulc.constants import SEASONS_ORDER
+from lulc.io import GLOBAL_CONFIG, PATCHES_DIR, PATCHES_METADATA, SEASONAL_SCENES
+from lulc.viz.images import store_figure
+
+cfg = load_config(GLOBAL_CONFIG)
 
 # %%
 BACKGROUND_HEX = "#1a1a1a"
@@ -73,26 +78,49 @@ pixel_sets = np.repeat(np.repeat(sets_mask, 4 * 256, axis=0), 4 * 256, axis=1)
 pixel_sets.shape, pixel_mask.shape
 
 # %%
-rgb_indexes = np.array([1, 2, 3])
+# Channels are looked up by name (red, green, blue order), never by position.
+rgb_indexes = [cfg.msi.channel_index(b) + 1 for b in ("red", "green", "blue")]
+summer_scene = SEASONAL_SCENES[SEASONS_ORDER.index("JJA")]
 
-with rasterio.open(MULTISEASONAL_SCENE, "r") as src:
-    rgb_raster = src.read(rgb_indexes.tolist())
+with rasterio.open(summer_scene, "r") as src:
+    rgb_raster = src.read(rgb_indexes)
 
 # %% [markdown]
 # Let's do some pre-processing of the raster before the visualization:
 
 # %%
-rgb.shape
-
-# %%
 dim_transposition = (1, 2, 0)
 rgb = np.transpose(rgb_raster, dim_transposition)
-rgb = rgb[:, :, ::-1]
 rgb = rgb * 0.0001 - 0.1
 p2, p98 = np.nanpercentile(rgb, [2, 98])
 rgb = np.clip((rgb - p2) / (p98 - p2), 0, 1)
 
 # %%
+fig, ax = plt.subplots(figsize=(8, 8), layout="constrained")
+_ = ax.imshow(rgb, alpha=1)
+
+colors = ["red", "blue", "green"]
+cmap = mcolors.ListedColormap(colors)
+ax.imshow(pixel_sets, cmap=cmap, alpha=0.2)
+
+fig.legend(
+    loc="outside lower center",
+    handles=patches,
+    frameon=False,
+    fontsize=12,
+    ncols=4,
+    handlelength=1.2,
+    columnspacing=1.2,
+)
+fig.suptitle(
+    "Dataset subsets",
+    fontsize=15,
+    fontweight="bold",
+)
+
+_ = ax.axis("off")
+
+store_figure("Dataset subsets")
 
 # %%
 fig, ax = plt.subplots(figsize=(8, 8), layout="constrained")
@@ -134,6 +162,8 @@ fig.suptitle(
 )
 
 _ = ax.axis("off")
+
+store_figure("Pixels buffering and dataset subsets")
 
 # %% [markdown]
 # ## Labels patches visualization

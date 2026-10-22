@@ -12,6 +12,7 @@ from lulc.validation.autocorrelation import (
     sample_spatial_lags,
     spatial_lag_m,
     spherical_model,
+    value_at_lag,
 )
 
 
@@ -421,3 +422,41 @@ class TestFitVariogram:
 
         with pytest.raises(ValueError, match="at least 4 populated bins"):
             fit_variogram(self.LAGS, gamma, counts, "spherical")
+
+
+class TestValueAtLag:
+    LAGS = np.geomspace(10.0, 10_000.0, 8)
+
+    def test_returns_the_bin_value_on_a_lag_centre(self):
+        values = np.linspace(1.0, 0.0, 8)
+
+        assert value_at_lag(self.LAGS, values, self.LAGS[3]) == pytest.approx(values[3])
+
+    def test_interpolates_linearly_in_log_lag(self):
+        # A curve that is linear in log(h) must be recovered exactly anywhere.
+        values = 2.0 * np.log(self.LAGS) + 1.0
+
+        got = value_at_lag(self.LAGS, values, 2_560.0)
+
+        assert got == pytest.approx(2.0 * np.log(2_560.0) + 1.0)
+
+    def test_skips_empty_bins(self):
+        values = 2.0 * np.log(self.LAGS) + 1.0
+        values[4] = np.nan
+
+        got = value_at_lag(self.LAGS, values, self.LAGS[4])
+
+        assert got == pytest.approx(2.0 * np.log(self.LAGS[4]) + 1.0, rel=1e-2)
+
+    def test_refuses_to_extrapolate(self):
+        values = np.linspace(1.0, 0.0, 8)
+
+        with pytest.raises(ValueError, match="outside the sampled range"):
+            value_at_lag(self.LAGS, values, 20_000.0)
+
+    def test_raises_when_too_few_bins_are_populated(self):
+        values = np.full(8, np.nan)
+        values[2] = 0.5
+
+        with pytest.raises(ValueError, match="at least 2 populated bins"):
+            value_at_lag(self.LAGS, values, self.LAGS[2])

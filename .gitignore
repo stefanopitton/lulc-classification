@@ -24,3 +24,6 @@ assets/images/
 
 # MacOS
 .DS_Store
+
+# ipynb.nvim LSP shadow buffers
+.ipynb.nvim/

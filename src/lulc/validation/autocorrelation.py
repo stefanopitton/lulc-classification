@@ -35,7 +35,6 @@ class PairStats:
     counts : number of pair in each bin.
     sq_diff_sum : squared sum difference.
     cov_sum : sum of the covariances.
-
     """
 
     counts: np.ndarray  # [n_bins] float64
@@ -412,3 +411,39 @@ def fit_variogram(
     practical_range = scale if name == "spherical" else 3.0 * scale
 
     return VariogramFit(name, nugget, sill, practical_range, rss, int(valid.sum()))
+
+
+def value_at_lag(lag_centers_m: np.ndarray, values: np.ndarray, lag_m: float) -> float:
+    """Interpolate a reduced curve at an arbitrary lag.
+
+    The lag bins are logarithmically spaced and are unlikely to land exactly on
+    the inter-split gap. Interpolation is done in log-lag space to have a smoother curve..
+    `log(h)`, not against `h`.
+
+    Parameters
+    ----------
+    lag_centers : np.ndarray
+        The lag centre of each bin, in metres.
+    values : np.ndarray
+        The curve to interpolate, one entry per bin. Empty bins hold NaN and are
+        dropped before interpolating.
+    lag_m : float
+        The lag to evaluate at, in metres.
+
+    Returns
+    -------
+    float
+        The interpolated value.
+    """
+    valid = np.isfinite(values)
+    if valid.sum() < 2:
+        raise ValueError(f"need at least 2 populated bins, got {valid.sum()}")
+
+    h, y = lag_centers_m[valid], values[valid]
+
+    if lag_m < h[0] or lag_m > h[-1]:
+        raise ValueError(
+            f"lag {lag_m} lies outside the sampled range [{h[0]}, {h[-1]}]"
+        )
+
+    return float(np.interp(np.log(lag_m), np.log(h), y))
