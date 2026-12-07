@@ -1,0 +1,16 @@
+stages:
+  worldcover_labels:
+    cmd: uv run python scripts/03_download_world_cover.py
+    deps:
+      - scripts/03_download_world_cover.py
+      - src/lulc/data/worldcover.py
+      - src/lulc/provenance.py
+      - data/processed/seasonal/DJF_SEASONAL.tif
+    params:
+      - config/analysis.toml:
+          - worldcover
+          - aoi.selected.bounding_box
+          - aoi.selected.name
+    outs:
+      - data/labels/worldcover_classes.tif
+      - data/reports/worldcover_raster.json

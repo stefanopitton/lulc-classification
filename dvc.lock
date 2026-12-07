@@ -1,0 +1,120 @@
+schema: '2.0'
+stages:
+  worldcover_labels:
+    cmd: uv run python scripts/03_download_world_cover.py
+    deps:
+    - path: data/processed/seasonal/DJF_SEASONAL.tif
+      hash: md5
+      md5: b8e58997177d35122377c58223e63b6c
+      size: 1306168124
+    - path: scripts/03_download_world_cover.py
+      hash: md5
+      md5: eba1a216446c617ba514d7bbf4bb4746
+      size: 3816
+    - path: src/lulc/data/worldcover.py
+      hash: md5
+      md5: a3a46df6f21004dc22519dc7408b8930
+      size: 4607
+    - path: src/lulc/provenance.py
+      hash: md5
+      md5: a6ab623086e08fc1a5b5b06198ca355c
+      size: 2184
+    params:
+      config/analysis.toml:
+        aoi.selected.bounding_box:
+        - -6.362565950090263
+        - 37.00620706676072
+        - -5.798434049909736
+        - 37.45839293323928
+        aoi.selected.name: andalusia
+        worldcover:
+          grid_url:
+            https://esa-worldcover.s3.eu-central-1.amazonaws.com/esa_worldcover_grid.geojson
+          nodata_value: 0
+          url: https://esa-worldcover.s3.eu-central-1.amazonaws.com
+          version: v200
+          year: 2021
+          class_to_color:
+            '0':
+            - 255
+            - 255
+            - 255
+            '1':
+            - 0
+            - 100
+            - 0
+            '2':
+            - 255
+            - 187
+            - 34
+            '3':
+            - 255
+            - 255
+            - 76
+            '4':
+            - 240
+            - 150
+            - 255
+            '5':
+            - 250
+            - 0
+            - 0
+            '6':
+            - 180
+            - 180
+            - 180
+            '7':
+            - 240
+            - 240
+            - 240
+            '8':
+            - 0
+            - 100
+            - 200
+            '9':
+            - 0
+            - 150
+            - 160
+            '10':
+            - 0
+            - 207
+            - 117
+            '11':
+            - 250
+            - 230
+            - 160
+          class_mapping:
+            '0': 0
+            '10': 1
+            '20': 2
+            '30': 3
+            '40': 4
+            '50': 5
+            '60': 6
+            '70': 7
+            '80': 8
+            '90': 9
+            '95': 10
+            '100': 11
+          class_names:
+            '0': No Data
+            '1': Tree Cover
+            '2': Shrubland
+            '3': Grassland
+            '4': Cropland
+            '5': Built-up
+            '6': Bare/Sparse vegetation
+            '7': Snow and ice
+            '8': Permanent water bodies
+            '9': Herbaceous wetland
+            '10': Mangroves
+            '11': Moss and lichen
+    outs:
+    - path: data/labels/worldcover_classes.tif
+      hash: md5
+      md5: 48969ef4fd910eb9ac562b22b3a875a3
+      size: 26281297
+    - path: data/reports/worldcover_raster.json
+      hash: md5
+      md5: 03924d12102fa50a41f74677a013a5d1
+      size: 2905
