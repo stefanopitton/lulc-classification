@@ -14,3 +14,35 @@ stages:
     outs:
       - data/labels/worldcover_classes.tif
       - data/reports/worldcover_raster.json
+
+  extract_patches:
+    cmd: uv run python scripts/04_extract_patches.py
+    deps:
+      - scripts/04_extract_patches.py
+      - src/lulc/data/patches.py
+      - src/lulc/data/labels.py
+      - src/lulc/data/raster.py
+      - src/lulc/config/dataset.py
+      - src/lulc/constants.py
+      - src/lulc/provenance.py
+      - data/labels/worldcover_classes.tif
+      - data/processed/seasonal/DJF_SEASONAL.tif
+      - data/processed/seasonal/MAM_SEASONAL.tif
+      - data/processed/seasonal/JJA_SEASONAL.tif
+      - data/processed/seasonal/SON_SEASONAL.tif
+    params:
+      - config/analysis.toml:
+          - patches.size
+          - patches.block_size
+          - patches.buffer
+          - patches.max_nan_fraction
+          - patches.normalization_percentiles
+          - patches.seed_candidates
+          - patches.stats_retention_fraction
+          - patches.split
+          - msi.band_order
+          - worldcover.class_names
+          - worldcover.nodata_value
+    outs:
+      - data/patches
+      - data/reports/extract_patches.json
