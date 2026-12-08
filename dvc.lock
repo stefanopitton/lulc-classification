@@ -118,3 +118,105 @@ stages:
       hash: md5
       md5: 03924d12102fa50a41f74677a013a5d1
       size: 2905
+  extract_patches:
+    cmd: uv run python scripts/04_extract_patches.py
+    deps:
+    - path: data/labels/worldcover_classes.tif
+      hash: md5
+      md5: 48969ef4fd910eb9ac562b22b3a875a3
+      size: 26281297
+    - path: data/processed/seasonal/DJF_SEASONAL.tif
+      hash: md5
+      md5: b8e58997177d35122377c58223e63b6c
+      size: 1306168124
+    - path: data/processed/seasonal/JJA_SEASONAL.tif
+      hash: md5
+      md5: a1c9893839b1ee1014b4a1e03b0c3fcc
+      size: 1289642922
+    - path: data/processed/seasonal/MAM_SEASONAL.tif
+      hash: md5
+      md5: 19db922f6e088f52e5f9a1e24f718b72
+      size: 1227574543
+    - path: data/processed/seasonal/SON_SEASONAL.tif
+      hash: md5
+      md5: f5523d2f6d34ffbce2d9eabcfae51d9c
+      size: 1298448578
+    - path: scripts/04_extract_patches.py
+      hash: md5
+      md5: a468940656c4354253c331d3618c0365
+      size: 12477
+    - path: src/lulc/config/dataset.py
+      hash: md5
+      md5: 7db15bd1a333ee404533a018bb336768
+      size: 1661
+    - path: src/lulc/constants.py
+      hash: md5
+      md5: 4c0cc9d4066b1b09cf9acc0cbab82c5e
+      size: 1634
+    - path: src/lulc/data/labels.py
+      hash: md5
+      md5: 21e935f6d68ad28a56060f486fd1c8e1
+      size: 1280
+    - path: src/lulc/data/patches.py
+      hash: md5
+      md5: 5f569df4702449c0f4216f8707f3ed85
+      size: 12567
+    - path: src/lulc/data/raster.py
+      hash: md5
+      md5: 5e7f80bf045748e32bd166def4ff682a
+      size: 7051
+    - path: src/lulc/provenance.py
+      hash: md5
+      md5: a6ab623086e08fc1a5b5b06198ca355c
+      size: 2184
+    params:
+      config/analysis.toml:
+        msi.band_order:
+        - blue
+        - green
+        - red
+        - red_edge1
+        - red_edge2
+        - red_edge3
+        - nir
+        - narrow_nir
+        - swir1
+        - swir2
+        - scl
+        patches.block_size: 1024
+        patches.buffer: 1000
+        patches.max_nan_fraction: 0.5
+        patches.normalization_percentiles:
+        - 1
+        - 99
+        patches.seed_candidates: 200
+        patches.size: 256
+        patches.split:
+          test: 0.15
+          train: 0.7
+          val: 0.15
+        patches.stats_retention_fraction: 0.25
+        worldcover.class_names:
+          '0': No Data
+          '1': Tree Cover
+          '2': Shrubland
+          '3': Grassland
+          '4': Cropland
+          '5': Built-up
+          '6': Bare/Sparse vegetation
+          '7': Snow and ice
+          '8': Permanent water bodies
+          '9': Herbaceous wetland
+          '10': Mangroves
+          '11': Moss and lichen
+        worldcover.nodata_value: 0
+    outs:
+    - path: data/patches
+      hash: md5
+      md5: fa8b1d9801f245dbc93fe4a456fdd762.dir
+      size: 3725679806
+      nfiles: 546
+    - path: data/reports/extract_patches.json
+      hash: md5
+      md5: 554aa4ef0878bc0937b3117906a7a750
+      size: 1403
