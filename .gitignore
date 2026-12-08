@@ -15,9 +15,6 @@ wheels/
 # Project data
 data/raw/
 data/processed/
-data/labels/
-data/patches/
-data/reports/
 
 # Project artifacts
 assets/images/
