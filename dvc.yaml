@@ -1,4 +1,76 @@
 stages:
+  select_aoi:
+    cmd: uv run python scripts/00_select_aoi.py
+    deps:
+      - scripts/00_select_aoi.py
+      - src/lulc/data/sentinel2.py
+      - src/lulc/geometry.py
+      - src/lulc/domain.py
+      - src/lulc/constants.py
+      - src/lulc/reporter/models.py
+    params:
+      - config/analysis.toml:
+          - aoi.candidates
+          - aoi.size
+          - aoi.year
+          - aoi.max_cloud_coverage
+          - aoi.min_scenes
+          - aoi.min_scenes_per_season
+          - aoi.single_tile
+          - stac
+    outs:
+      - data/reports/preliminary_aoi_results.json
+
+  download_sentinel2:
+    cmd: uv run python scripts/01_download_sentinel2.py
+    deps:
+      - scripts/01_download_sentinel2.py
+      - src/lulc/data/sentinel2.py
+      - src/lulc/data/utils.py
+      - src/lulc/geometry.py
+      - src/lulc/provenance.py
+    params:
+      - config/analysis.toml:
+          - aoi.selected.bounding_box
+          - aoi.selected.tile
+          - aoi.year
+          - aoi.max_cloud_coverage
+          - stac
+          - msi
+          - composites.seasons
+          - composites.max_scenes_per_season
+          - composites.tiles_size
+    outs:
+      # Cached so the stage can be restored locally, but never uploaded: the
+      # scenes are large and can be downloaded again from Copernicus.
+      - data/raw:
+          push: false
+
+  create_seasonal_composite:
+    cmd: uv run python scripts/02_create_seasonal_composite.py
+    deps:
+      - scripts/02_create_seasonal_composite.py
+      - src/lulc/data/raster.py
+      - src/lulc/data/sentinel2.py
+      - src/lulc/data/utils.py
+      - src/lulc/preprocessing/composites.py
+      - src/lulc/preprocessing/indices.py
+      - src/lulc/preprocessing/masking.py
+      - src/lulc/provenance.py
+      - src/lulc/constants.py
+      - data/raw
+    params:
+      - config/analysis.toml:
+          - aoi.selected.name
+          - msi
+          - indices
+          - composites.seasons
+          - composites.tiles_size
+          - composites.skip_partial_blocks
+    outs:
+      - data/processed/seasonal
+      - data/reports/create_seasonal_composite.json
+
   worldcover_labels:
     cmd: uv run python scripts/03_download_world_cover.py
     deps:
