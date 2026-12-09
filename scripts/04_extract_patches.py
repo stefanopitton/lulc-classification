@@ -208,8 +208,8 @@ def main():  # noqa: D103
                         {
                             "row": spec.row,
                             "col": spec.col,
-                            "nan_fraction_features": {nan_fraction_features},
-                            "nan_fraction_labels": {nan_fraction_labels},
+                            "nan_fraction_features": nan_fraction_features,
+                            "nan_fraction_labels": nan_fraction_labels,
                         }
                     )
                     continue

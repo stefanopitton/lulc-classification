@@ -117,6 +117,23 @@ Run a script by specifying the filename without extension with:
 make run-script file=00_select_aoi
 ```
 
+### Data
+
+The data used in the project, downloaded from STAC catalogues or created by the
+scripts, is managed with the Data Version Control (DVC) tool. Versioning the
+data makes it possible to ensure the entire pipeline is reproducible by keeping
+track of all the files generated, and ensure that scripts are rerun when
+something is changed.
+
+To run the entire data pipeline:
+
+```sh
+uv run dvc repro
+```
+
+Notice that on a fresh clone, this command download around 16 GB of data from
+Copernicus, so the credential in the `.env` file are required.
+
 ### Configuration
 
 To configure the behavior of the scripts, you can modify the associated

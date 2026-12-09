@@ -1,0 +1,509 @@
+schema: '2.0'
+stages:
+  worldcover_labels:
+    cmd: uv run python scripts/03_download_world_cover.py
+    deps:
+    - path: data/processed/seasonal/DJF_SEASONAL.tif
+      hash: md5
+      md5: b8e58997177d35122377c58223e63b6c
+      size: 1306168124
+    - path: scripts/03_download_world_cover.py
+      hash: md5
+      md5: eba1a216446c617ba514d7bbf4bb4746
+      size: 3816
+    - path: src/lulc/data/worldcover.py
+      hash: md5
+      md5: a3a46df6f21004dc22519dc7408b8930
+      size: 4607
+    - path: src/lulc/provenance.py
+      hash: md5
+      md5: a6ab623086e08fc1a5b5b06198ca355c
+      size: 2184
+    params:
+      config/analysis.toml:
+        aoi.selected.bounding_box:
+        - -6.362565950090263
+        - 37.00620706676072
+        - -5.798434049909736
+        - 37.45839293323928
+        aoi.selected.name: andalusia
+        worldcover:
+          grid_url:
+            https://esa-worldcover.s3.eu-central-1.amazonaws.com/esa_worldcover_grid.geojson
+          nodata_value: 0
+          url: https://esa-worldcover.s3.eu-central-1.amazonaws.com
+          version: v200
+          year: 2021
+          class_to_color:
+            '0':
+            - 255
+            - 255
+            - 255
+            '1':
+            - 0
+            - 100
+            - 0
+            '2':
+            - 255
+            - 187
+            - 34
+            '3':
+            - 255
+            - 255
+            - 76
+            '4':
+            - 240
+            - 150
+            - 255
+            '5':
+            - 250
+            - 0
+            - 0
+            '6':
+            - 180
+            - 180
+            - 180
+            '7':
+            - 240
+            - 240
+            - 240
+            '8':
+            - 0
+            - 100
+            - 200
+            '9':
+            - 0
+            - 150
+            - 160
+            '10':
+            - 0
+            - 207
+            - 117
+            '11':
+            - 250
+            - 230
+            - 160
+          class_mapping:
+            '0': 0
+            '10': 1
+            '20': 2
+            '30': 3
+            '40': 4
+            '50': 5
+            '60': 6
+            '70': 7
+            '80': 8
+            '90': 9
+            '95': 10
+            '100': 11
+          class_names:
+            '0': No Data
+            '1': Tree Cover
+            '2': Shrubland
+            '3': Grassland
+            '4': Cropland
+            '5': Built-up
+            '6': Bare/Sparse vegetation
+            '7': Snow and ice
+            '8': Permanent water bodies
+            '9': Herbaceous wetland
+            '10': Mangroves
+            '11': Moss and lichen
+    outs:
+    - path: data/labels/worldcover_classes.tif
+      hash: md5
+      md5: 48969ef4fd910eb9ac562b22b3a875a3
+      size: 26281297
+    - path: data/reports/worldcover_raster.json
+      hash: md5
+      md5: 03924d12102fa50a41f74677a013a5d1
+      size: 2905
+  extract_patches:
+    cmd: uv run python scripts/04_extract_patches.py
+    deps:
+    - path: data/labels/worldcover_classes.tif
+      hash: md5
+      md5: 48969ef4fd910eb9ac562b22b3a875a3
+      size: 26281297
+    - path: data/processed/seasonal/DJF_SEASONAL.tif
+      hash: md5
+      md5: b8e58997177d35122377c58223e63b6c
+      size: 1306168124
+    - path: data/processed/seasonal/JJA_SEASONAL.tif
+      hash: md5
+      md5: a1c9893839b1ee1014b4a1e03b0c3fcc
+      size: 1289642922
+    - path: data/processed/seasonal/MAM_SEASONAL.tif
+      hash: md5
+      md5: 19db922f6e088f52e5f9a1e24f718b72
+      size: 1227574543
+    - path: data/processed/seasonal/SON_SEASONAL.tif
+      hash: md5
+      md5: f5523d2f6d34ffbce2d9eabcfae51d9c
+      size: 1298448578
+    - path: scripts/04_extract_patches.py
+      hash: md5
+      md5: 3646939b9e2b37c0d12e541edb38ed17
+      size: 12473
+    - path: src/lulc/config/dataset.py
+      hash: md5
+      md5: 7db15bd1a333ee404533a018bb336768
+      size: 1661
+    - path: src/lulc/constants.py
+      hash: md5
+      md5: 4c0cc9d4066b1b09cf9acc0cbab82c5e
+      size: 1634
+    - path: src/lulc/data/labels.py
+      hash: md5
+      md5: 21e935f6d68ad28a56060f486fd1c8e1
+      size: 1280
+    - path: src/lulc/data/patches.py
+      hash: md5
+      md5: 5f569df4702449c0f4216f8707f3ed85
+      size: 12567
+    - path: src/lulc/data/raster.py
+      hash: md5
+      md5: 5e7f80bf045748e32bd166def4ff682a
+      size: 7051
+    - path: src/lulc/provenance.py
+      hash: md5
+      md5: a6ab623086e08fc1a5b5b06198ca355c
+      size: 2184
+    params:
+      config/analysis.toml:
+        msi.band_order:
+        - blue
+        - green
+        - red
+        - red_edge1
+        - red_edge2
+        - red_edge3
+        - nir
+        - narrow_nir
+        - swir1
+        - swir2
+        - scl
+        patches.block_size: 1024
+        patches.buffer: 1000
+        patches.max_nan_fraction: 0.5
+        patches.normalization_percentiles:
+        - 1
+        - 99
+        patches.seed_candidates: 200
+        patches.size: 256
+        patches.split:
+          test: 0.15
+          train: 0.7
+          val: 0.15
+        patches.stats_retention_fraction: 0.25
+        worldcover.class_names:
+          '0': No Data
+          '1': Tree Cover
+          '2': Shrubland
+          '3': Grassland
+          '4': Cropland
+          '5': Built-up
+          '6': Bare/Sparse vegetation
+          '7': Snow and ice
+          '8': Permanent water bodies
+          '9': Herbaceous wetland
+          '10': Mangroves
+          '11': Moss and lichen
+        worldcover.nodata_value: 0
+    outs:
+    - path: data/patches
+      hash: md5
+      md5: e3986c82a7919c6499c3bb5440efd734.dir
+      size: 3725679806
+      nfiles: 546
+    - path: data/reports/extract_patches.json
+      hash: md5
+      md5: d2d370d3f74fcadedf6b38a43610593c
+      size: 1403
+  select_aoi:
+    cmd: uv run python scripts/00_select_aoi.py
+    deps:
+    - path: scripts/00_select_aoi.py
+      hash: md5
+      md5: 98997b356ac643f6125788be54d2b20c
+      size: 2571
+    - path: src/lulc/constants.py
+      hash: md5
+      md5: 4c0cc9d4066b1b09cf9acc0cbab82c5e
+      size: 1634
+    - path: src/lulc/data/sentinel2.py
+      hash: md5
+      md5: 5d9166e9a844437b28bd473f99f1f686
+      size: 12375
+    - path: src/lulc/domain.py
+      hash: md5
+      md5: 9114887240f82b0615324f4d487c74eb
+      size: 1513
+    - path: src/lulc/geometry.py
+      hash: md5
+      md5: 7d07fc53f2a04b9ad4ad34abc34cf020
+      size: 3117
+    - path: src/lulc/reporter/models.py
+      hash: md5
+      md5: 0c9b142489826c8cb41c63789e3f2c8b
+      size: 1938
+    params:
+      config/analysis.toml:
+        aoi.candidates:
+          andalusia:
+          - -6.0805
+          - 37.2323
+          brandeburg:
+          - 13.4402
+          - 52.7654
+          lombardy:
+          - 10.0509
+          - 45.6435
+        aoi.max_cloud_coverage: 10.0
+        aoi.min_scenes: 30
+        aoi.min_scenes_per_season: 5
+        aoi.single_tile: true
+        aoi.size: 50000
+        aoi.year: 2021
+        stac:
+          backoff_factor: 1.5
+          collection: sentinel-2-l2a
+          max_retries: 6
+          page_size: 20
+          retry_statuses:
+          - 429
+          - 500
+          - 502
+          - 503
+          - 504
+          timeout: 90.0
+          url: https://stac.dataspace.copernicus.eu/v1
+    outs:
+    - path: data/reports/preliminary_aoi_results.json
+      hash: md5
+      md5: edc9ab9bf3bda42cd1444b33b4db3bca
+      size: 2158
+  download_sentinel2:
+    cmd: uv run python scripts/01_download_sentinel2.py
+    deps:
+    - path: scripts/01_download_sentinel2.py
+      hash: md5
+      md5: 1a6192c95eb963049ff2b36a8246ad62
+      size: 5198
+    - path: src/lulc/data/sentinel2.py
+      hash: md5
+      md5: 5d9166e9a844437b28bd473f99f1f686
+      size: 12375
+    - path: src/lulc/data/utils.py
+      hash: md5
+      md5: 238b92ada1f39d98f9c2b5d7f8321eb0
+      size: 1079
+    - path: src/lulc/geometry.py
+      hash: md5
+      md5: 7d07fc53f2a04b9ad4ad34abc34cf020
+      size: 3117
+    - path: src/lulc/provenance.py
+      hash: md5
+      md5: a6ab623086e08fc1a5b5b06198ca355c
+      size: 2184
+    params:
+      config/analysis.toml:
+        aoi.max_cloud_coverage: 10.0
+        aoi.selected.bounding_box:
+        - -6.362565950090263
+        - 37.00620706676072
+        - -5.798434049909736
+        - 37.45839293323928
+        aoi.selected.tile: MGRS-30STG
+        aoi.year: 2021
+        composites.max_scenes_per_season: 10
+        composites.seasons:
+          DJF:
+          - '2021-12-01'
+          - '2022-02-28'
+          JJA:
+          - '2022-06-01'
+          - '2022-08-31'
+          MAM:
+          - '2022-03-01'
+          - '2022-05-31'
+          SON:
+          - '2022-09-01'
+          - '2022-11-30'
+        composites.tiles_size: 1024
+        msi:
+          scl_mask_classes:
+          - 0
+          - 1
+          - 3
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          target_resolution: 10
+          band_order:
+          - blue
+          - green
+          - red
+          - red_edge1
+          - red_edge2
+          - red_edge3
+          - nir
+          - narrow_nir
+          - swir1
+          - swir2
+          - scl
+          bands:
+            '10':
+              B02_10m: blue
+              B03_10m: green
+              B04_10m: red
+              B08_10m: nir
+            '20':
+              B05_20m: red_edge1
+              B06_20m: red_edge2
+              B07_20m: red_edge3
+              B8A_20m: narrow_nir
+              B11_20m: swir1
+              B12_20m: swir2
+              SCL_20m: scl
+        stac:
+          backoff_factor: 1.5
+          collection: sentinel-2-l2a
+          max_retries: 6
+          page_size: 20
+          retry_statuses:
+          - 429
+          - 500
+          - 502
+          - 503
+          - 504
+          timeout: 90.0
+          url: https://stac.dataspace.copernicus.eu/v1
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: 7a0d0dd76aa924bf94cc662d2111c38b.dir
+      size: 16945007212
+      nfiles: 33
+  create_seasonal_composite:
+    cmd: uv run python scripts/02_create_seasonal_composite.py
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 7a0d0dd76aa924bf94cc662d2111c38b.dir
+      size: 16945007212
+      nfiles: 33
+    - path: scripts/02_create_seasonal_composite.py
+      hash: md5
+      md5: 6bf2447f9191ccc3ef5248a8f8acace4
+      size: 6301
+    - path: src/lulc/constants.py
+      hash: md5
+      md5: 4c0cc9d4066b1b09cf9acc0cbab82c5e
+      size: 1634
+    - path: src/lulc/data/raster.py
+      hash: md5
+      md5: 5e7f80bf045748e32bd166def4ff682a
+      size: 7051
+    - path: src/lulc/data/sentinel2.py
+      hash: md5
+      md5: 5d9166e9a844437b28bd473f99f1f686
+      size: 12375
+    - path: src/lulc/data/utils.py
+      hash: md5
+      md5: 238b92ada1f39d98f9c2b5d7f8321eb0
+      size: 1079
+    - path: src/lulc/preprocessing/composites.py
+      hash: md5
+      md5: 29eb0f5c640ab9c505cade714e906146
+      size: 509
+    - path: src/lulc/preprocessing/indices.py
+      hash: md5
+      md5: 4149f7f0590537d4bd60054ecf5e42a6
+      size: 3200
+    - path: src/lulc/preprocessing/masking.py
+      hash: md5
+      md5: 0a839189fc9b387480d3a7b24036375b
+      size: 1869
+    - path: src/lulc/provenance.py
+      hash: md5
+      md5: a6ab623086e08fc1a5b5b06198ca355c
+      size: 2184
+    params:
+      config/analysis.toml:
+        aoi.selected.name: andalusia
+        composites.seasons:
+          DJF:
+          - '2021-12-01'
+          - '2022-02-28'
+          JJA:
+          - '2022-06-01'
+          - '2022-08-31'
+          MAM:
+          - '2022-03-01'
+          - '2022-05-31'
+          SON:
+          - '2022-09-01'
+          - '2022-11-30'
+        composites.skip_partial_blocks: true
+        composites.tiles_size: 1024
+        indices:
+          bands:
+            ndbi:
+              swir: swir1
+              nir: nir
+            ndvi:
+              nir: nir
+              red: red
+            ndwi:
+              green: green
+              nir: nir
+        msi:
+          scl_mask_classes:
+          - 0
+          - 1
+          - 3
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          target_resolution: 10
+          band_order:
+          - blue
+          - green
+          - red
+          - red_edge1
+          - red_edge2
+          - red_edge3
+          - nir
+          - narrow_nir
+          - swir1
+          - swir2
+          - scl
+          bands:
+            '10':
+              B02_10m: blue
+              B03_10m: green
+              B04_10m: red
+              B08_10m: nir
+            '20':
+              B05_20m: red_edge1
+              B06_20m: red_edge2
+              B07_20m: red_edge3
+              B8A_20m: narrow_nir
+              B11_20m: swir1
+              B12_20m: swir2
+              SCL_20m: scl
+    outs:
+    - path: data/processed/seasonal
+      hash: md5
+      md5: 6594f9ce1ac319fefd9aee2196f27fc3.dir
+      size: 5121834167
+      nfiles: 4
+    - path: data/reports/create_seasonal_composite.json
+      hash: md5
+      md5: edc9ab9bf3bda42cd1444b33b4db3bca
+      size: 2158
