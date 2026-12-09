@@ -1,4 +1,2 @@
 [core]
     analytics = false
-[cache]
-    type = symlink
