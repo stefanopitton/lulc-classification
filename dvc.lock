@@ -143,8 +143,8 @@ stages:
       size: 1298448578
     - path: scripts/04_extract_patches.py
       hash: md5
-      md5: a468940656c4354253c331d3618c0365
-      size: 12477
+      md5: 3646939b9e2b37c0d12e541edb38ed17
+      size: 12473
     - path: src/lulc/config/dataset.py
       hash: md5
       md5: 7db15bd1a333ee404533a018bb336768
@@ -213,12 +213,12 @@ stages:
     outs:
     - path: data/patches
       hash: md5
-      md5: fa8b1d9801f245dbc93fe4a456fdd762.dir
+      md5: e3986c82a7919c6499c3bb5440efd734.dir
       size: 3725679806
       nfiles: 546
     - path: data/reports/extract_patches.json
       hash: md5
-      md5: 554aa4ef0878bc0937b3117906a7a750
+      md5: d2d370d3f74fcadedf6b38a43610593c
       size: 1403
   select_aoi:
     cmd: uv run python scripts/00_select_aoi.py
