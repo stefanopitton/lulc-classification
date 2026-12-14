@@ -227,7 +227,7 @@ def create_all_bands_scene(
     profile: Profile,
     window: Window,
     target_res: float,
-    assets: dict,
+    hrefs: dict[str, str],
     bands: list[str],
     cfg: Config,
     channels: list[str],
@@ -247,8 +247,8 @@ def create_all_bands_scene(
         Rasterio window to use for the area of interest.
     target_res : float
         Final resolution for the raster.
-    assets : dict
-        STAC assets to download.
+    hrefs : dict[str, str]
+        Location of each provider asset to download.
     bands : list[str]
         Provider asset names to include, in write order.
     cfg : Config
@@ -272,7 +272,7 @@ def create_all_bands_scene(
                 Resampling.bilinear if "SCL" not in band else Resampling.nearest,
             )
 
-            data = get_scene(assets[band].href, window, resampling_strategy)
+            data = get_scene(hrefs[band], window, resampling_strategy)
 
             validate_scene_band(profile, data)
 
