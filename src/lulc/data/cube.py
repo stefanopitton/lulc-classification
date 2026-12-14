@@ -120,9 +120,20 @@ def median_composite(features: da.Array) -> da.Array:
     # An exact median needs every scene of a tile in memory at once.
     single_time_chunk = features.rechunk({0: -1})  # pyright: ignore[reportArgumentType]
     return single_time_chunk.map_blocks(
-        lambda block: create_seasonal_composite(list(block)),
+        _median_by_channel,
         drop_axis=0,
         meta=np.empty((0, 0, 0), dtype=np.float32),
+    )
+
+
+def _median_by_channel(block: np.ndarray) -> np.ndarray:
+    """Compute the median of a [time, channel, y, x] block one channel at a time.
+
+    `np.nanmedian` allocates temporaries several times the size of its input, so
+    handling all the channels at once would multiply the memory of every worker.
+    """
+    return np.stack(
+        [create_seasonal_composite(list(block[:, i])) for i in range(block.shape[1])]
     )
 
 
