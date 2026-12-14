@@ -151,3 +151,47 @@ ______________________________________________________________________
 | `np.stack` copy            | +13 GB        | +130 MB                |
 | `np.nanmedian` sort copy   | +13 GB        | +130 MB                |
 | **Peak**                   | **~40–50 GB** | **~390 MB**            |
+
+______________________________________________________________________
+
+## Dask Implementation
+
+The hand written loop above has been replaced by `lulc.data.cube`, which keeps
+the same idea of processing one spatial tile at a time:
+
+1. The scenes of a season are opened lazily with `rioxarray` as a
+   `[time, band, y, x]` array, chunked like the raster tiles.
+1. Masking and indices are applied to every scene tile.
+1. The median is taken over `time`, and tiles are written as they are completed.
+
+`composites.num_workers` sets how many tiles are processed in parallel.
+
+Two choices keep the memory bounded:
+
+- `np.nanmedian` allocates temporaries several times the size of its input, so
+  the median is taken one channel at a time.
+- The NaN statistics are computed in a second pass. In the same graph as the
+  composite, they keep the features of every tile in memory until the end.
+
+Measured on the full AOI (33 scenes, 4 seasons) on a 12 core, 32 GB machine:
+
+|                | Window loop | Dask, 4 workers |
+| -------------- | ----------- | --------------- |
+| Wall time      | 347 s       | 125 s           |
+| Peak footprint | 6.6 GB      | 10.5 GB         |
+
+Composite pixels and report values are identical. With one worker, a single
+season needs about 4 GB.
+
+## Scene Catalogue
+
+`scripts/01_catalog_scenes.py` stores the STAC search results in
+`data/catalog/scenes.parquet` (stac-geoparquet). The download step selects the
+scenes of each season from it with DuckDB, so a rerun uses the same scenes even
+if the live catalogue has changed. It can be inspected directly:
+
+```sql
+SELECT "lulc:season", id, "eo:cloud_cover"
+FROM 'data/catalog/scenes.parquet'
+ORDER BY 1, 2;
+```

@@ -100,7 +100,8 @@ running scripts, please review the [configuration section](#configure)
 | Script                                                                      | Description                                                                     |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | [`00_select_aoi`](./scripts/00_select_aoi.py)                               | Query Sentinel-2 scene counts for candidate AOIs and creates a report           |
-| [`01_download_sentinel2`](./scripts/01_download_sentinel2.py)               | Download all Sentinel-2 L2A scenes for the selected AOI                         |
+| [`01_catalog_scenes`](./scripts/01_catalog_scenes.py)                       | Store the STAC search results as a stac-geoparquet catalogue                    |
+| [`01_download_sentinel2`](./scripts/01_download_sentinel2.py)               | Download the catalogued Sentinel-2 L2A scenes for the selected AOI              |
 | [`02_create_seasonal_composite`](./scripts/02_create_seasonal_composite.py) | Apply cloud masking, compute spectral indices, and build the seasonal composite |
 | [`03_download_world_cover`](./scripts/03_download_world_cover.py)           | Download ESA WorldCover tiles, mosaic, and remap class labels                   |
 | [`04_extract_patches`](./scripts/04_extract_patches.py)                     | Create the dataset by dividing the composite and labels rasters into patches    |
