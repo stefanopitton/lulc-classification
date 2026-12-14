@@ -204,14 +204,20 @@ def get_scene(
     resampling_factor = resampling_strategy.get_factor()
     resampling_method = resampling_strategy.get_method()
 
+    # The window is expressed in target resolution pixels, so it has to be
+    # converted to the pixel grid of this band.
+    band_window = Window(
+        window.col_off / resampling_factor,  # pyright: ignore[reportCallIssue]
+        window.row_off / resampling_factor,
+        window.width / resampling_factor,
+        window.height / resampling_factor,
+    )
+
     with rasterio.open(item_path) as src:
         return src.read(
             1,
-            window=window,
-            out_shape=(
-                int(window.height * resampling_factor),
-                int(window.width * resampling_factor),
-            ),
+            window=band_window,
+            out_shape=(int(window.height), int(window.width)),
             resampling=resampling_method,
         )
 
