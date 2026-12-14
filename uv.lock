@@ -2001,6 +2001,7 @@ dependencies = [
     { name = "shapely" },
     { name = "tenacity" },
     { name = "torch" },
+    { name = "xarray" },
 ]
 
 [package.dev-dependencies]
@@ -2041,6 +2042,7 @@ requires-dist = [
     { name = "shapely", specifier = ">=2.1.2" },
     { name = "tenacity", specifier = ">=9.1.4" },
     { name = "torch", specifier = ">=2.13.0" },
+    { name = "xarray", specifier = ">=2026.4.0" },
 ]
 
 [package.metadata.requires-dev]
