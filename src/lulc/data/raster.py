@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
-from rasterio.profiles import Profile
 from rasterio.windows import Window
 
 from lulc.config import Config
@@ -18,84 +17,6 @@ from lulc.preprocessing.masking import (
 )
 
 logger = logging.getLogger(__name__)
-
-
-def create_seasonal_profile(
-    profile: Profile, num_channels: int, tiles_size: int, discard_partial: bool = True
-) -> Profile:
-    """Update the provided reference profile for the seasonal composite.
-
-    The updated profile is created taking into account for the 10 reflectance bands and
-    3 indices channels and the possible final W and H reduction due to not complete
-    tile clearing.
-
-    Parameters
-    ----------
-    profile : Profile
-        Reference profile to update.
-    num_channels: int
-        Number of channels in the final raster.
-    tiles_size : int
-        Size of the tile block used to read the image raster.
-    discard_partial: bool
-        Wether non full tiles have to be discarded or not.
-
-    Returns
-    -------
-    Profile
-        The updated profile to use for each season median scene.
-    """
-    # We take into account that the windowed read of the raster can have window that are not
-    # full size.
-    if discard_partial:
-        new_width = profile["width"] - profile["width"] % tiles_size
-        new_height = profile["height"] - profile["height"] % tiles_size
-    else:
-        new_width = profile["width"]
-        new_height = profile["height"]
-
-    if new_width != profile["width"] or new_height != profile["height"]:
-        logger.warning(
-            f"AOI extent is not a multiple of tiles_size ({tiles_size}), "
-            f"dropping the trailing {profile['width'] - new_width}x{profile['height'] - new_height} px "
-            "(right/bottom edge) from the seasonal composite",
-        )
-
-    # The transform's origin (upper-left corner of pixel (0, 0)) is unaffected:
-    # block_windows() always starts at (0, 0), so only trailing right/bottom
-    # blocks are ever skipped, never the leading ones.
-    profile.update(
-        count=num_channels,
-        dtype="float32",
-        width=new_width,
-        height=new_height,
-        nodata=np.nan,
-    )
-
-    return profile
-
-
-def create_masked_bands_and_indices_tile(
-    cfg: Config, src: rasterio.DatasetReader, window: Window
-) -> np.ndarray:
-    """Read a window of a raw scene and derive its masked bands and indices.
-
-    Parameters
-    ----------
-    cfg : Config
-        Configuration structure.
-    src : rasterio.DatasetReader
-        Rasterio DatasetReader with tiling read capability. Each tile of the raster has size
-        [C, H_t, W_t].
-    window : Window
-        Window to read from the raster.
-
-    Returns
-    -------
-    np.ndarray
-        The output of `mask_and_compute_indices` for the window.
-    """
-    return mask_and_compute_indices(cfg, src.read(window=window))
 
 
 def mask_and_compute_indices(cfg: Config, data: np.ndarray) -> np.ndarray:

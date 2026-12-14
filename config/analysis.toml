@@ -95,6 +95,7 @@ ndwi = { "green" = "green", "nir" = "nir" }
 max_scenes_per_season = 10   # maximum number of scenes to use in each season.
 tiles_size            = 1024 # size of the tiles when the raster is stored on disk.
 skip_partial_blocks   = true
+num_workers           = 4    # tiles processed in parallel when compositing; memory grows with it.
 
 [composites.seasons]
 DJF = ["2021-12-01", "2022-02-28"] # alway use sequential seasons (december is from the previous year)

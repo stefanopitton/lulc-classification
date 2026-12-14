@@ -250,12 +250,15 @@ class CompositesConfig:
     skip_partial_scenes: skip or not partial blocks in the final composite. We can
         have partial blocks if the block size used in the image stored on disk is not
         a factor of raster width and height.
+    num_workers: number of tiles processed in parallel. Memory use grows with it,
+        since every worker holds all the scenes of a season for its tile.
     """
 
     max_scenes_per_season: int
     seasons: dict[str, list[str]]
     tiles_size: int
     skip_partial_blocks: bool
+    num_workers: int = 4
 
     def __post_init__(self):
         """Perform validation on the instance values."""

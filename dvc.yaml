@@ -50,6 +50,7 @@ stages:
     cmd: uv run python scripts/02_create_seasonal_composite.py
     deps:
       - scripts/02_create_seasonal_composite.py
+      - src/lulc/data/cube.py
       - src/lulc/data/raster.py
       - src/lulc/data/sentinel2.py
       - src/lulc/data/utils.py
