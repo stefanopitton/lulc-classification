@@ -75,14 +75,10 @@ def create_seasonal_profile(
     return profile
 
 
-# TODO: this function should be splitted
 def create_masked_bands_and_indices_tile(
     cfg: Config, src: rasterio.DatasetReader, window: Window
 ) -> np.ndarray:
-    """Create a raster with SCL mask applied and stacked spectral indices.
-
-    The raster is created only for the window provided and the SCL channel is removed
-    from the bands in the tile.
+    """Read a window of a raw scene and derive its masked bands and indices.
 
     Parameters
     ----------
@@ -97,12 +93,29 @@ def create_masked_bands_and_indices_tile(
     Returns
     -------
     np.ndarray
-        An array containing the masked bands and indices with size
-        [C_t, H_t, W_t] where C_t is C - 1 (SCL band) + C_i (number of indices).
+        The output of `mask_and_compute_indices` for the window.
     """
-    # Windowed read.
-    data = src.read(window=window)
+    return mask_and_compute_indices(cfg, src.read(window=window))
 
+
+def mask_and_compute_indices(cfg: Config, data: np.ndarray) -> np.ndarray:
+    """Create a raster with SCL mask applied and stacked spectral indices.
+
+    The SCL channel is removed from the bands.
+
+    Parameters
+    ----------
+    cfg : Config
+        Configuration structure.
+    data : np.ndarray
+        Raw scene data of size [C, H, W], including the SCL channel.
+
+    Returns
+    -------
+    np.ndarray
+        An array containing the masked bands and indices with size
+        [C_t, H, W] where C_t is C - 1 (SCL band) + C_i (number of indices).
+    """
     mask = create_scl_mask(data, cfg.msi.scl_band_index, cfg.msi.scl_mask_classes)
     masked_bands = get_masked_bands(data, cfg.msi.scl_band_index, mask)
 
