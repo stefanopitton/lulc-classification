@@ -1,3 +1,5 @@
+"""Paths and file naming used across the pipeline."""
+
 from pathlib import Path
 
 from lulc.constants import SEASONS_ORDER
@@ -26,6 +28,9 @@ PROCESSED_DATA_DIR = DATA_DIR / "processed"
 
 # Folder containing automatic reports results.
 REPORTS_DIR = DATA_DIR / "reports"
+
+# Catalogue of the Sentinel-2 scenes returned by the STAC search.
+SCENE_CATALOG = DATA_DIR / "catalog" / "scenes.parquet"
 
 # Suffixes are used when the name of final scene is composed
 # with other strings.

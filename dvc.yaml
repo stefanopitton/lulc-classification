@@ -21,10 +21,28 @@ stages:
     outs:
       - data/reports/preliminary_aoi_results.json
 
+  catalog_scenes:
+    cmd: uv run python scripts/01_catalog_scenes.py
+    deps:
+      - scripts/01_catalog_scenes.py
+      - src/lulc/data/catalog.py
+      - src/lulc/data/sentinel2.py
+    params:
+      - config/analysis.toml:
+          - aoi.selected.bounding_box
+          - aoi.selected.tile
+          - aoi.max_cloud_coverage
+          - stac
+          - composites.seasons
+    outs:
+      - data/catalog/scenes.parquet
+
   download_sentinel2:
     cmd: uv run python scripts/01_download_sentinel2.py
     deps:
       - scripts/01_download_sentinel2.py
+      - data/catalog/scenes.parquet
+      - src/lulc/data/catalog.py
       - src/lulc/data/sentinel2.py
       - src/lulc/data/utils.py
       - src/lulc/geometry.py
@@ -33,9 +51,6 @@ stages:
       - config/analysis.toml:
           - aoi.selected.bounding_box
           - aoi.selected.tile
-          - aoi.year
-          - aoi.max_cloud_coverage
-          - stac
           - msi
           - composites.seasons
           - composites.max_scenes_per_season
@@ -50,6 +65,7 @@ stages:
     cmd: uv run python scripts/02_create_seasonal_composite.py
     deps:
       - scripts/02_create_seasonal_composite.py
+      - src/lulc/data/cube.py
       - src/lulc/data/raster.py
       - src/lulc/data/sentinel2.py
       - src/lulc/data/utils.py
